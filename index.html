@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FOOD DEV SYSTEM — Mission Control</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.hero{text-align:center;padding:48px 0 32px;position:relative}
+.hero-title{font-family:'Orbitron',sans-serif;font-size: 44px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;background:linear-gradient(135deg,#fff 0%,var(--indigo-l) 40%,var(--cyan) 70%,var(--violet) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;margin-bottom:10px;line-height:1.2}
+.hero-sub{font-family:'Share Tech Mono',monospace;font-size: 24px;color:var(--text-muted);letter-spacing:.18em;margin-bottom:28px}
+.orbit-ring{position:absolute;width:200px;height:200px;border:1px solid rgba(99,102,241,.15);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);animation:orbit 20s linear infinite}
+.orbit-ring:nth-child(2){width:300px;height:300px;animation-duration:35s;animation-direction:reverse;border-color:rgba(34,211,238,.08)}
+.orbit-dot{position:absolute;width:6px;height:6px;background:var(--indigo-l);border-radius:50%;box-shadow:var(--glow-i);top:-3px;left:50%;transform:translateX(-50%)}
+@keyframes orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.steps-row{display:flex;gap:0;margin:20px 0}
+.step-node{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;position:relative}
+.step-circle{width:58px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--border2);background:rgba(10,22,48,.8);font-family:'Orbitron',sans-serif;font-size: 21px;font-weight:700;color:var(--text-muted);text-decoration:none;transition:all .3s;cursor:pointer}
+.step-circle:hover{border-color:var(--indigo);color:var(--indigo-l);box-shadow:var(--glow-i);transform:scale(1.1)}
+.step-circle.done{background:linear-gradient(135deg,var(--indigo-d),var(--indigo));border-color:var(--indigo);color:#fff;box-shadow:var(--glow-i)}
+.step-line{position:absolute;top:21px;left:calc(50% + 22px);right:calc(-50% + 22px);height:2px;background:linear-gradient(90deg,var(--border2),var(--border));z-index:-1}
+.step-node:last-child .step-line{display:none}
+.step-label{font-size: 18px;color:var(--text-muted);text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<canvas id="star-canvas"></canvas>
+<div class="nebula-bg"></div>
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-title">🍱 FOOD<br>DEV SYS</div>
+    <div class="sidebar-logo-sub"><span class="sidebar-logo-dot"></span>MISSION ACTIVE — v3.0</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Command</div>
+    <a href="index.html" class="nav-item active"><span class="nav-icon">🏠</span><span class="nav-label-text">Mission Home</span><span class="nav-badge">00</span></a>
+    <div class="nav-section-label">Stages</div>
+    <a href="page_A.html" class="nav-item"><span class="nav-icon">🔭</span><span class="nav-label-text">Stage A — 시장조사</span><span class="nav-badge">A</span></a>
+    <a href="page_B.html" class="nav-item"><span class="nav-icon">⚗️</span><span class="nav-label-text">Stage B — 배합설계</span><span class="nav-badge">B</span></a>
+    <a href="page_C.html" class="nav-item"><span class="nav-icon">🏭</span><span class="nav-label-text">Stage C — 제조공정</span><span class="nav-badge">C</span></a>
+    <a href="page_D.html" class="nav-item"><span class="nav-icon">🧫</span><span class="nav-label-text">Stage D — 품질안전</span><span class="nav-badge">D</span></a>
+    <a href="page_E.html" class="nav-item"><span class="nav-icon">📦</span><span class="nav-label-text">Stage E — 포장표시</span><span class="nav-badge">E</span></a>
+    <a href="page_F.html" class="nav-item"><span class="nav-icon">💫</span><span class="nav-label-text">Stage F — 원가출시</span><span class="nav-badge">F</span></a>
+    <a href="page_G.html" class="nav-item"><span class="nav-icon">🌌</span><span class="nav-label-text">Stage G — 최종보고</span><span class="nav-badge">G</span></a>
+  </div>
+</nav>
+<div class="main">
+  <div class="page-header">
+    <span class="header-icon">🌌</span>
+    <div class="header-text">
+      <div class="header-title">AI FOOD DEVELOPMENT SYSTEM</div>
+      <div class="header-sub">◈ MISSION CONTROL — DEEP SPACE EDITION</div>
+    </div>
+    <div class="header-badge">HOME</div>
+  </div>
+  <div class="status-bar">
+    <span class="stat-item">MISSION:<span id="sd_mission">--</span></span>
+    <span class="stat-item">PROGRESS:<span id="sd_pct">0%</span></span>
+    <span class="stat-item">STAGES CLEARED:<span id="sd_done">0/7</span></span>
+    <span class="stat-item">STATUS:<span>ACTIVE</span></span>
+  </div>
+
+  <div style="padding:28px 36px;overflow-y:auto">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="orbit-ring"><div class="orbit-dot"></div></div>
+      <div class="orbit-ring"></div>
+      <div class="hero-title">식품개발<br>미션센터</div>
+      <div class="hero-sub">◈ INITIALIZING FOOD DEVELOPMENT PROTOCOL ◈</div>
+    </div>
+
+    <!-- Project Info -->
+    <div class="card">
+      <div class="card-title">◈ MISSION BRIEFING — 프로젝트 정보</div>
+      <div class="card-2col">
+        <div class="form-row"><label>Product Name</label><input type="text" id="prod_name" placeholder="예) 저당 그릭요거트 음료" oninput="updateMission()"></div>
+        <div class="form-row"><label>Category</label>
+          <select><option>음료류</option><option>유제품류</option><option>과자·스낵류</option><option>즉석식품류</option><option>건강기능식품</option></select>
+        </div>
+        <div class="form-row"><label>Lead Scientist</label><input type="text" placeholder="담당자 이름"></div>
+        <div class="form-row"><label>Target Launch Date</label><input type="text" placeholder="2025년 9월"></div>
+        <div class="form-row" style="grid-column:1/-1"><label>Mission Concept</label><textarea placeholder="제품 컨셉을 입력하세요..."></textarea></div>
+      </div>
+      <div class="btn-row"><button class="btn" onclick="alert('◈ MISSION DATA SAVED')">◈ SAVE MISSION DATA</button></div>
+    </div>
+
+    <!-- Progress -->
+    <div class="card">
+      <div class="card-title">◈ MISSION PROGRESS</div>
+      <div class="metric-grid">
+        <div class="metric-card"><div class="metric-label">Total Progress</div><div class="metric-value" id="m_pct">0%</div></div>
+        <div class="metric-card"><div class="metric-label">Stages Cleared</div><div class="metric-value" id="m_done">0/7</div></div>
+        <div class="metric-card"><div class="metric-label">Current Stage</div><div class="metric-value" id="m_cur" style="font-size: 36px">A</div></div>
+        <div class="metric-card"><div class="metric-label">Remaining</div><div class="metric-value" id="m_rem">7</div></div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="main_bar" style="width:0%">0%</div></div>
+
+      <!-- Stage Node Map -->
+      <div class="steps-row" style="margin-top:24px">
+        <div class="step-node"><a href="page_A.html" class="step-circle" id="sc_A">A</a><div class="step-line"></div><div class="step-label">시장<br>조사</div></div>
+        <div class="step-node"><a href="page_B.html" class="step-circle" id="sc_B">B</a><div class="step-line"></div><div class="step-label">배합<br>설계</div></div>
+        <div class="step-node"><a href="page_C.html" class="step-circle" id="sc_C">C</a><div class="step-line"></div><div class="step-label">제조<br>공정</div></div>
+        <div class="step-node"><a href="page_D.html" class="step-circle" id="sc_D">D</a><div class="step-line"></div><div class="step-label">품질<br>안전</div></div>
+        <div class="step-node"><a href="page_E.html" class="step-circle" id="sc_E">E</a><div class="step-line"></div><div class="step-label">포장<br>표시</div></div>
+        <div class="step-node"><a href="page_F.html" class="step-circle" id="sc_F">F</a><div class="step-line"></div><div class="step-label">원가<br>출시</div></div>
+        <div class="step-node"><a href="page_G.html" class="step-circle" id="sc_G">G</a><div class="step-label">최종<br>보고</div></div>
+      </div>
+    </div>
+
+    <!-- Stage Checklist -->
+    <div class="card">
+      <div class="card-title">◈ STAGE COMPLETION LOG</div>
+      <div class="check-item"><input type="checkbox" id="ck_A" onchange="calcProg()"> <span>🔭 Stage A — 시장조사 &amp; 기획</span></div>
+      <div class="check-item"><input type="checkbox" id="ck_B" onchange="calcProg()"> <span>⚗️ Stage B — 원료 &amp; 배합 설계</span></div>
+      <div class="check-item"><input type="checkbox" id="ck_C" onchange="calcProg()"> <span>🏭 Stage C — 제조공정 설계</span></div>
+      <div class="check-item"><input type="checkbox" id="ck_D" onchange="calcProg()"> <span>🧫 Stage D — 품질 &amp; 안전성</span></div>
+      <div class="check-item"><input type="checkbox" id="ck_E" onchange="calcProg()"> <span>📦 Stage E — 포장 &amp; 표시사항</span></div>
+      <div class="check-item"><input type="checkbox" id="ck_F" onchange="calcProg()"> <span>💫 Stage F — 원가 &amp; 출시계획</span></div>
+      <div class="check-item"><input type="checkbox" id="ck_G" onchange="calcProg()"> <span>🌌 Stage G — 최종 보고서</span></div>
+    </div>
+  </div>
+</div>
+<script src="common.js"></script>
+<script>
+const STAGES=['A','B','C','D','E','F','G'];
+function calcProg(){
+  const done=STAGES.filter(s=>document.getElementById('ck_'+s).checked).length;
+  const pct=Math.round(done/7*100);
+  document.getElementById('m_pct').textContent=pct+'%';
+  document.getElementById('m_done').textContent=done+'/7';
+  document.getElementById('m_rem').textContent=7-done;
+  document.getElementById('main_bar').style.width=pct+'%';
+  document.getElementById('main_bar').textContent=pct+'%';
+  const next=STAGES.find(s=>!document.getElementById('ck_'+s).checked);
+  document.getElementById('m_cur').textContent=next||'✓';
+  document.getElementById('sd_pct').textContent=pct+'%';
+  document.getElementById('sd_done').textContent=done+'/7';
+  STAGES.forEach(s=>{
+    const c=document.getElementById('sc_'+s);
+    document.getElementById('ck_'+s).checked?c.classList.add('done'):c.classList.remove('done');
+  });
+}
+function updateMission(){
+  const n=document.getElementById('prod_name').value;
+  document.getElementById('sd_mission').textContent=n||'--';
+}
+</script>
+</body>
+</html>
